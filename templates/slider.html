@@ -1,0 +1,15 @@
+<!--------------------------------------- SLIDER ------------------------------------->
+<section class="hero-section">
+  <div class="hero-slider owl-carousel">
+    {% for s in sliders %}
+    <div class="hs-item set-bg" data-setbg="/static/img/slider/{{ s.image_path }}"></div>
+    {% endfor %}
+    {% if not sliders %}
+    <div class="hs-item set-bg" data-setbg="/static/img/MGNS Building.jpg"></div>
+    {% endif %}
+  </div>
+</section>
+<section class="counter-section">
+  <div class="container"></div>
+</section>
+<!--------------------------------------- END SILDER ------------------------------------->

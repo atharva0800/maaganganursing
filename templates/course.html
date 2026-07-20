@@ -1,0 +1,96 @@
+<div class="site-breadcrumb">
+  <div class="container"> <a href="/"><i class="fa fa-home"></i> Home</a> <i class="fa fa-angle-right"></i>
+    <span>Courses</span>
+  </div>
+</div>
+<section class="full-courses-section spad pt-0">
+  <div class="container">
+    <div class="section-title text-center">
+      <h3>COURSES</h3>
+    </div>
+    <div class="row">
+
+      <div class="col-12">
+        {% for course in courses %}
+        <div class="course-item">
+
+
+
+          <div class="text-center mb-4">
+            <span
+              style="background-color: #d35400; color: white; padding: 10px 25px; border-radius: 30px; font-weight: bold; display: inline-block;">
+              {{ course.crs_name }}
+            </span>
+          </div>
+
+          <div class="mt-3">
+            <h5>{{ course.crs_type }}</h5>
+            <h5>Course Name : {{ course.crs_name }}</h5>
+            <p><strong> University : {{ course.crs_univerisity }}</strong></p>
+          </div>
+
+          <table width="100%" border="1" cellpadding="4">
+
+            <tr>
+              <td width="35%">Duration of the Course</td>
+              <td width="65%">{{ course.duration }}</td>
+            </tr>
+
+            {% if course.mode %}
+            <tr>
+              <td>Mode Of Course</td>
+              <td>{{ course.mode }}</td>
+            </tr>
+            {% endif %}
+
+            <tr>
+              <td>Eligibility</td>
+              <td>
+                <ol class="list-group list-group-circle" style="padding-left: 15px;">
+                  <!-- Automatically creates bullet points for every new line -->
+                  {% if course.eligibility %}
+                  {% for line in course.eligibility.split('\n') %}
+                  {% if line.strip() %}
+                  <li>{{ line.strip() }}</li>
+                  {% endif %}
+                  {% endfor %}
+                  {% endif %}
+                </ol>
+              </td>
+            </tr>
+
+            {% if course.documents %}
+            <tr>
+              <td>Documents</td>
+              <td>
+                <ol class="list-group list-group-circle" style="padding-left: 15px;">
+                  <!-- Automatically creates bullet points for every new line -->
+                  {% for line in course.documents.split('\n') %}
+                  {% if line.strip() %}
+                  <li>{{ line.strip() }}</li>
+                  {% endif %}
+                  {% endfor %}
+                </ol>
+              </td>
+            </tr>
+            {% endif %}
+
+            {% if course.syllabus_link %}
+            <tr>
+              <td>Syllabus of the Course (Click)</td>
+              <td><a href="/static/adm_upload/syllabus/{{ course.syllabus_link }}" target="_blank" style="color:blue;">
+                  Syllabus</a></td>
+            </tr>
+            {% endif %}
+
+            </tbody>
+          </table>
+          <hr class="new1" />
+
+        </div>
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+</section>

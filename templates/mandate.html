@@ -1,0 +1,137 @@
+<div class="site-breadcrumb">
+  <div class="container">
+    <a href="/"><i class="fa fa-home"></i> Home</a> <i class="fa fa-angle-right"></i> <span>MUHS Mandate</span>
+  </div>
+</div>
+
+<section class="full-courses-section spad pt-0">
+  <div class="container">
+
+    {% if selected_year %}
+    <!-- SINGLE YEAR VIEW (reached via a specific year in the nav dropdown) -->
+    <div class="section-title text-center">
+      <h3>MUHS MANDATE</h3>
+      <h5 class="text-center">Academic Year {{ selected_year }}</h5>
+    </div>
+    <div class="row">
+      <div class="col-12 text-center">
+        {% if mandates %}
+        <table class="table mandate-table" width="100%">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Subject</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for year, documents in mandates.items() %}
+            {% for doc in documents %}
+            <tr>
+              <th scope="row">{{ loop.index }}</th>
+              <td>
+                <a href="/static/adm_upload/mandate/{{ doc.pdf_path }}" target="_blank">
+                  {{ doc.title }}
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted py-4">No mandate documents uploaded for this year yet.</p>
+        {% endif %}
+        <a href="/?page=mandate" class="btn btn-outline-secondary btn-sm mt-3">View All Years</a>
+      </div>
+    </div>
+
+    {% else %}
+    <!-- ALL YEARS VIEW (default) -->
+    <div class="section-title text-center">
+      <h3>MUHS MANDATE</h3>
+      <h5 class="text-center">Annexure</h5>
+    </div>
+    <div class="row">
+
+      <!-- Year-Wise Accordion -->
+      <div class="w-100" id="mandateAccordion">
+        {% for year, documents in mandates.items() %}
+        <div class="card mb-3 border-0">
+
+          <!-- Clickable Year Header -->
+          <div class="card-header bg-light" id="heading{{ loop.index }}" style="cursor: pointer;" data-toggle="collapse"
+            data-target="#collapse{{ loop.index }}">
+            <h5 class="mb-0 text-primary">
+              Academic Year {{ year }} <i class="fa fa-angle-down float-right"></i>
+            </h5>
+          </div>
+
+          <!-- Collapsible Table Section -->
+          <div id="collapse{{ loop.index }}" class="collapse {% if loop.first %}show{% endif %}"
+            data-parent="#mandateAccordion">
+            <div class="card-body p-0 pt-3 text-center">
+
+              <!-- EXACT ORIGINAL TABLE FORMAT -->
+              <table class="table mandate-table" width="100%">
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Subject</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for doc in documents %}
+                  <tr>
+                    <th scope="row">{{ loop.index }}</th>
+                    <td>
+                      <a href="/static/adm_upload/mandate/{{ doc.pdf_path }}" target="_blank">
+                        {{ doc.title }}
+                      </a>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+
+<style>
+  .mandate-table {
+    border-collapse: collapse;
+  }
+
+  .mandate-table thead th {
+    text-align: left;
+    padding: 16px 20px;
+    font-weight: 700;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .mandate-table tbody th,
+  .mandate-table tbody td {
+    text-align: left;
+    vertical-align: middle;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    font-weight: 400;
+  }
+
+  .mandate-table tbody tr:last-child th,
+  .mandate-table tbody tr:last-child td {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .mandate-table a {
+    text-decoration: underline;
+  }
+</style>

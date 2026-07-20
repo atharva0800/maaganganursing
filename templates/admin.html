@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maa Ganga Admin Dashboard</title>
+
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .nav-pills .nav-link.active {
+            background-color: #007bff;
+            box-shadow: 0 4px 6px rgba(0, 123, 255, .2);
+            font-weight: 600;
+        }
+
+        .nav-pills .nav-link {
+            color: #495057;
+            font-weight: 500;
+            margin-right: 10px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            padding: 10px 20px;
+        }
+
+        .nav-pills .nav-link:hover {
+            background-color: #e9ecef;
+        }
+
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #edf2f9;
+            border-radius: 10px 10px 0 0 !important;
+            padding: 1.25rem 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+
+        .form-control,
+        .custom-select {
+            border-radius: 6px;
+            border: 1px solid #ced4da;
+            padding: 10px;
+            height: auto;
+        }
+
+        .form-control:focus {
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, .15);
+        }
+
+        .table th {
+            border-top: none;
+            background-color: #f8f9fa;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .table td {
+            vertical-align: middle;
+        }
+
+        .btn {
+            border-radius: 6px;
+            font-weight: 500;
+            padding: 8px 16px;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+        }
+
+        .gallery-img {
+            height: 150px;
+            width: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-user-shield mr-2"></i>Admin Dashboard</a>
+            <div class="ml-auto">
+                <a href="/" class="btn btn-outline-light btn-sm mr-2"><i class="fas fa-globe mr-1"></i>View Live
+                    Website</a>
+                <a href="#" class="btn btn-warning btn-sm mr-2" data-toggle="modal"
+                    data-target="#changePasswordModal"><i class="fas fa-key mr-1"></i>Change Password</a>
+                <a href="/logout" class="btn btn-danger btn-sm"><i class="fas fa-sign-out-alt mr-1"></i>Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container pb-5">
+
+        <!-- Flash Messages Block -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <ul class="nav nav-pills mb-4" id="adminTabs" role="tablist">
+            <li class="nav-item"><a class="nav-link {% if active_tab == 'courses' %}active{% endif %}"
+                    data-toggle="pill" href="#courses">Courses</a></li>
+            <li class="nav-item"><a class="nav-link {% if active_tab == 'gallery' %}active{% endif %}"
+                    data-toggle="pill" href="#gallery">Gallery</a></li>
+            <li class="nav-item"><a class="nav-link {% if active_tab == 'slider' %}active{% endif %}" data-toggle="pill"
+                    href="#slider">Home Slider</a></li>
+            <li class="nav-item"><a class="nav-link {% if active_tab == 'mandates' %}active{% endif %}"
+                    data-toggle="pill" href="#mandates">Mandates</a></li>
+            <li class="nav-item"><a class="nav-link {% if active_tab == 'fra' %}active{% endif %}" data-toggle="pill"
+                    href="#fra">FRA / Fee Structure</a></li>
+        </ul>
+
+        <div class="tab-content">
+
+            <!-- ================= COURSES TAB ================= -->
+            <div class="tab-pane fade {% if active_tab == 'courses' %}show active{% endif %}" id="courses"
+                role="tabpanel">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-plus-circle text-primary mr-2"></i>Add New Detailed Course
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="/admin" enctype="multipart/form-data">
+                            <input type="hidden" name="action" value="add_course">
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="text-muted small font-weight-bold">Course Name</label>
+                                    <input type="text" name="crs_name" class="form-control"
+                                        placeholder="e.g. B.Sc. Nursing" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="text-muted small font-weight-bold">Course Type</label>
+                                    <input type="text" name="crs_type" class="form-control"
+                                        placeholder="e.g. Graduate Courses" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="text-muted small font-weight-bold">University Name</label>
+                                    <input type="text" name="crs_univerisity" class="form-control"
+                                        placeholder="e.g. MUHS" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="text-muted small font-weight-bold">Duration</label>
+                                    <input type="text" name="duration" class="form-control" placeholder="e.g. 4 Years">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="text-muted small font-weight-bold">Mode</label>
+                                    <input type="text" name="mode" class="form-control" placeholder="e.g. Fulltime">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="text-muted small font-weight-bold">Eligibility <span
+                                            class="text-info">(Use 'Enter' for bullets)</span></label>
+                                    <textarea name="eligibility" class="form-control" rows="4"
+                                        placeholder="Type each point on a new line..."></textarea>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="text-muted small font-weight-bold">Documents Required <span
+                                            class="text-info">(Use 'Enter' for bullets)</span></label>
+                                    <textarea name="documents" class="form-control" rows="4"
+                                        placeholder="Type each point on a new line..."></textarea>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label class="text-muted small font-weight-bold">Syllabus PDF <span
+                                            class="text-info">(Optional)</span></label>
+                                    <div class="custom-file">
+                                        <input type="file" name="syllabus_pdf" class="custom-file-input"
+                                            id="syllabusFileAdd" accept="application/pdf">
+                                        <label class="custom-file-label" for="syllabusFileAdd">Choose PDF...</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr>
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-2"></i>Save
+                                Course</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-list text-primary mr-2"></i>Existing Courses</div>
+                    <div class="card-body p-0">
+                        <div class="accordion" id="coursesAccordion">
+                            {% for c in courses %}
+                            <div class="card border-0 border-bottom mb-0" style="border-radius: 0;">
+                                <div class="card-header bg-white d-flex justify-content-between align-items-center"
+                                    style="border-radius: 0 !important; padding: 1rem 1.5rem;">
+                                    <button class="btn btn-link font-weight-bold text-dark p-0 text-decoration-none"
+                                        type="button" data-toggle="collapse" data-target="#course{{ c.crs_id }}">
+                                        <i class="fas fa-chevron-down mr-2 text-muted"></i> {{ c.crs_name }} ({{
+                                        c.crs_type }})
+                                    </button>
+                                    <a href="/admin?delete_course={{ c.crs_id }}" class="btn btn-outline-danger btn-sm"
+                                        onclick="return confirm('Are you sure you want to delete this course?')"><i
+                                            class="fas fa-trash-alt mr-1"></i>Delete</a>
+                                </div>
+                                <div id="course{{ c.crs_id }}" class="collapse" data-parent="#coursesAccordion">
+                                    <div class="card-body bg-light border-top">
+                                        <form method="POST" action="/admin" enctype="multipart/form-data">
+                                            <input type="hidden" name="action" value="update_course">
+                                            <input type="hidden" name="crs_id" value="{{ c.crs_id }}">
+                                            <div class="row">
+                                                <div class="col-md-4 mb-3">
+                                                    <label class="text-muted small font-weight-bold">Course Name</label>
+                                                    <input type="text" name="crs_name" value="{{ c.crs_name }}"
+                                                        class="form-control" required>
+                                                </div>
+                                                <div class="col-md-4 mb-3">
+                                                    <label class="text-muted small font-weight-bold">Type</label>
+                                                    <input type="text" name="crs_type" value="{{ c.crs_type }}"
+                                                        class="form-control" required>
+                                                </div>
+                                                <div class="col-md-4 mb-3">
+                                                    <label class="text-muted small font-weight-bold">University</label>
+                                                    <input type="text" name="crs_univerisity"
+                                                        value="{{ c.crs_univerisity }}" class="form-control" required>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="text-muted small font-weight-bold">Duration</label>
+                                                    <input type="text" name="duration" value="{{ c.duration }}"
+                                                        class="form-control">
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="text-muted small font-weight-bold">Mode</label>
+                                                    <input type="text" name="mode" value="{{ c.mode }}"
+                                                        class="form-control">
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="text-muted small font-weight-bold">Eligibility</label>
+                                                    <textarea name="eligibility" class="form-control"
+                                                        rows="4">{{ c.eligibility }}</textarea>
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="text-muted small font-weight-bold">Documents</label>
+                                                    <textarea name="documents" class="form-control"
+                                                        rows="4">{{ c.documents }}</textarea>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-12 mb-3">
+                                                    <label class="text-muted small font-weight-bold">Syllabus
+                                                        PDF</label>
+                                                    {% if c.syllabus_link %}
+                                                    <div class="mb-2">
+                                                        <a href="/static/adm_upload/syllabus/{{ c.syllabus_link }}"
+                                                            target="_blank" class="btn btn-outline-info btn-sm"><i
+                                                                class="fas fa-external-link-alt mr-1"></i>View Current
+                                                            PDF</a>
+                                                    </div>
+                                                    {% endif %}
+                                                    <div class="custom-file">
+                                                        <input type="file" name="syllabus_pdf" class="custom-file-input"
+                                                            id="syllabusFile{{ c.crs_id }}" accept="application/pdf">
+                                                        <label class="custom-file-label"
+                                                            for="syllabusFile{{ c.crs_id }}">{% if c.syllabus_link
+                                                            %}Replace PDF...{% else %}Choose PDF...{% endif %}</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <button type="submit" class="btn btn-success"><i
+                                                    class="fas fa-check mr-2"></i>Update Changes</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% if not courses %}
+                            <div class="p-4 text-center text-muted">No courses added yet.</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= GALLERY TAB ================= -->
+            <div class="tab-pane fade {% if active_tab == 'gallery' %}show active{% endif %}" id="gallery"
+                role="tabpanel">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-cloud-upload-alt text-primary mr-2"></i>Upload to Gallery
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="/admin" enctype="multipart/form-data"
+                            class="d-flex align-items-center">
+                            <input type="hidden" name="action" value="upload_gallery">
+                            <div class="custom-file mr-3 w-50">
+                                <input type="file" name="images[]" class="custom-file-input" id="galleryFile"
+                                    accept="image/*" multiple required>
+                                <label class="custom-file-label" for="galleryFile">Choose multiple images...</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-upload mr-2"></i>Upload
+                                Images</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-th text-primary mr-2"></i>Existing Photos</div>
+                    <div class="card-body bg-light">
+                        <div class="row">
+                            {% for g in gallery %}
+                            <div class="col-md-3 mb-4 text-center">
+                                <div class="bg-white p-2 rounded shadow-sm">
+                                    <img src="/static/img/course/{{ g.image_path }}" class="gallery-img mb-3">
+                                    <a href="/admin?delete_gallery={{ g.gal_id }}"
+                                        class="btn btn-outline-danger btn-block btn-sm"
+                                        onclick="return confirm('Delete this image?')"><i
+                                            class="fas fa-trash-alt mr-1"></i>Delete</a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% if not gallery %}
+                            <div class="col-12 text-center text-muted">No photos in the gallery.</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= HOME SLIDER TAB ================= -->
+            <div class="tab-pane fade {% if active_tab == 'slider' %}show active{% endif %}" id="slider"
+                role="tabpanel">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-images text-primary mr-2"></i>Upload Homepage Slider
+                        Images</div>
+                    <div class="card-body">
+                        <p class="text-muted small">These images cycle automatically as the slideshow at the top of the
+                            homepage. Upload 2-3 wide/landscape images for the best look.</p>
+                        <form method="POST" action="/admin" enctype="multipart/form-data"
+                            class="d-flex align-items-center">
+                            <input type="hidden" name="action" value="upload_slider">
+                            <div class="custom-file mr-3 w-50">
+                                <input type="file" name="slider_images[]" class="custom-file-input" id="sliderFile"
+                                    accept="image/*" multiple required>
+                                <label class="custom-file-label" for="sliderFile">Choose multiple images...</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-upload mr-2"></i>Upload
+                                Images</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-th text-primary mr-2"></i>Current Slider Images</div>
+                    <div class="card-body bg-light">
+                        <div class="row">
+                            {% for s in sliders %}
+                            <div class="col-md-3 mb-4 text-center">
+                                <div class="bg-white p-2 rounded shadow-sm">
+                                    <img src="/static/img/slider/{{ s.image_path }}" class="gallery-img mb-3">
+                                    <a href="/admin?delete_slider={{ s.slider_id }}"
+                                        class="btn btn-outline-danger btn-block btn-sm"
+                                        onclick="return confirm('Delete this slide?')"><i
+                                            class="fas fa-trash-alt mr-1"></i>Delete</a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% if not sliders %}
+                            <div class="col-12 text-center text-muted">No slider images uploaded yet. The homepage will
+                                show a default image until you add some.</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= MANDATES TAB ================= -->
+            <div class="tab-pane fade {% if active_tab == 'mandates' %}show active{% endif %}" id="mandates"
+                role="tabpanel">
+                <div class="card mb-4">
+                    <div class="card-header"><i class="fas fa-calendar-alt text-primary mr-2"></i>Manage Academic Years
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="/admin" class="mb-4">
+                            <input type="hidden" name="action" value="add_year">
+                            <input type="hidden" name="return_tab" value="mandates">
+                            <label class="text-muted small font-weight-bold">Add New Academic Year</label>
+                            <div class="input-group" style="max-width: 400px;">
+                                <input type="text" name="year_string" class="form-control" placeholder="e.g., 2027-28"
+                                    required>
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-primary">Add Year</button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <label class="text-muted small font-weight-bold">Existing Academic Years</label>
+                        <table class="table table-sm table-bordered bg-white w-75">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>Year</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for y in academic_years %}
+                                <tr>
+                                    <form method="POST" action="/admin">
+                                        <input type="hidden" name="action" value="update_year">
+                                        <input type="hidden" name="year_id" value="{{ y.id }}">
+                                        <input type="hidden" name="return_tab" value="mandates">
+                                        <td class="align-middle">
+                                            <input type="text" name="year_string" value="{{ y.year_string }}"
+                                                class="form-control form-control-sm" required>
+                                        </td>
+                                        <td class="text-center align-middle" style="width: 200px;">
+                                            <button type="submit" class="btn btn-success btn-sm">Update</button>
+                                            <a href="/admin?delete_year={{ y.id }}&return_tab=mandates"
+                                                class="btn btn-danger btn-sm"
+                                                onclick="return confirm('Delete this year?')">Delete</a>
+                                        </td>
+                                    </form>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header"><i class="fas fa-file-upload text-primary mr-2"></i>Upload Mandate PDF
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="/admin" enctype="multipart/form-data">
+                            <input type="hidden" name="action" value="upload_mandate">
+                            <div class="row">
+                                <div class="col-md-5 mb-3">
+                                    <label class="text-muted small font-weight-bold">Document Title</label>
+                                    <input type="text" name="title" class="form-control"
+                                        placeholder="e.g., Annexure-I - Seat Matrix" required>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="text-muted small font-weight-bold">Academic Year</label>
+                                    <select name="academic_year" class="custom-select" required>
+                                        {% for y in academic_years %}
+                                        <option value="{{ y.year_string }}">{{ y.year_string }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="text-muted small font-weight-bold">PDF File</label>
+                                    <div class="custom-file">
+                                        <input type="file" name="pdf" class="custom-file-input" id="mandateFile"
+                                            accept="application/pdf" required>
+                                        <label class="custom-file-label" for="mandateFile">Choose PDF...</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-upload mr-2"></i>Upload
+                                PDF</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-folder-open text-primary mr-2"></i>Existing Mandates</div>
+                    <div class="card-body p-0">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="pl-4" style="min-width: 150px;">Year</th>
+                                    <th style="min-width: 220px;">Document Title</th>
+                                    <th class="text-center">Current PDF</th>
+                                    <th style="min-width: 200px;">Replace PDF</th>
+                                    <th class="text-center" style="width: 170px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for m in mandates %}
+                                <tr>
+                                    <form method="POST" action="/admin" enctype="multipart/form-data">
+                                        <input type="hidden" name="action" value="update_mandate">
+                                        <input type="hidden" name="man_id" value="{{ m.man_id }}">
+                                        <td class="pl-4 align-middle">
+                                            <select name="academic_year" class="custom-select custom-select-sm"
+                                                required>
+                                                {% for y in academic_years %}
+                                                <option value="{{ y.year_string }}" {% if y.year_string==m.academic_year
+                                                    %}selected{% endif %}>{{ y.year_string }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </td>
+                                        <td class="align-middle">
+                                            <input type="text" name="title" value="{{ m.title }}"
+                                                class="form-control form-control-sm" required>
+                                        </td>
+                                        <td class="text-center align-middle">
+                                            <a href="/static/adm_upload/mandate/{{ m.pdf_path }}" target="_blank"
+                                                class="btn btn-outline-info btn-sm"><i
+                                                    class="fas fa-external-link-alt mr-1"></i>View</a>
+                                        </td>
+                                        <td class="align-middle">
+                                            <div class="custom-file custom-file-sm">
+                                                <input type="file" name="pdf" class="custom-file-input"
+                                                    id="mandatePdf{{ m.man_id }}" accept="application/pdf">
+                                                <label class="custom-file-label" for="mandatePdf{{ m.man_id }}">Keep
+                                                    current PDF</label>
+                                            </div>
+                                        </td>
+                                        <td class="text-center align-middle">
+                                            <button type="submit" class="btn btn-success btn-sm"><i
+                                                    class="fas fa-check mr-1"></i>Update</button>
+                                            <a href="/admin?delete_mandate={{ m.man_id }}"
+                                                class="btn btn-outline-danger btn-sm"
+                                                onclick="return confirm('Delete this mandate?')"><i
+                                                    class="fas fa-trash-alt"></i></a>
+                                        </td>
+                                    </form>
+                                </tr>
+                                {% endfor %}
+                                {% if not mandates %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted p-4">No mandates uploaded yet.</td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= FRA / FEE STRUCTURE TAB ================= -->
+            <div class="tab-pane fade {% if active_tab == 'fra' %}show active{% endif %}" id="fra" role="tabpanel">
+                <div class="card mb-4">
+                    <div class="card-header"><i class="fas fa-file-upload text-primary mr-2"></i>Upload FRA / Fee
+                        Structure PDF</div>
+                    <div class="card-body">
+                        <p class="text-muted small">These appear as direct download links in the FRA dropdown in the
+                            site navigation.</p>
+                        <form method="POST" action="/admin" enctype="multipart/form-data">
+                            <input type="hidden" name="action" value="upload_fra">
+                            <div class="row">
+                                <div class="col-md-8 mb-3">
+                                    <label class="text-muted small font-weight-bold">Document Title</label>
+                                    <input type="text" name="title" class="form-control"
+                                        placeholder="e.g., FRA- Fee Structure for A.Y. 2025-2026" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="text-muted small font-weight-bold">PDF File</label>
+                                    <div class="custom-file">
+                                        <input type="file" name="pdf" class="custom-file-input" id="fraFile"
+                                            accept="application/pdf" required>
+                                        <label class="custom-file-label" for="fraFile">Choose PDF...</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-upload mr-2"></i>Upload
+                                PDF</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-folder-open text-primary mr-2"></i>Existing FRA
+                        Documents</div>
+                    <div class="card-body p-0">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="pl-4" style="min-width: 260px;">Document Title</th>
+                                    <th class="text-center">Current PDF</th>
+                                    <th style="min-width: 200px;">Replace PDF</th>
+                                    <th class="text-center" style="width: 170px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for f in fra_docs %}
+                                <tr>
+                                    <form method="POST" action="/admin" enctype="multipart/form-data">
+                                        <input type="hidden" name="action" value="update_fra">
+                                        <input type="hidden" name="fra_id" value="{{ f.fra_id }}">
+                                        <td class="pl-4 align-middle">
+                                            <input type="text" name="title" value="{{ f.title }}"
+                                                class="form-control form-control-sm" required>
+                                        </td>
+                                        <td class="text-center align-middle">
+                                            <a href="/static/adm_upload/fra/{{ f.pdf_path }}" target="_blank"
+                                                class="btn btn-outline-info btn-sm"><i
+                                                    class="fas fa-external-link-alt mr-1"></i>View</a>
+                                        </td>
+                                        <td class="align-middle">
+                                            <div class="custom-file custom-file-sm">
+                                                <input type="file" name="pdf" class="custom-file-input"
+                                                    id="fraPdf{{ f.fra_id }}" accept="application/pdf">
+                                                <label class="custom-file-label" for="fraPdf{{ f.fra_id }}">Keep
+                                                    current PDF</label>
+                                            </div>
+                                        </td>
+                                        <td class="text-center align-middle">
+                                            <button type="submit" class="btn btn-success btn-sm"><i
+                                                    class="fas fa-check mr-1"></i>Update</button>
+                                            <a href="/admin?delete_fra={{ f.fra_id }}"
+                                                class="btn btn-outline-danger btn-sm"
+                                                onclick="return confirm('Delete this document?')"><i
+                                                    class="fas fa-trash-alt"></i></a>
+                                        </td>
+                                    </form>
+                                </tr>
+                                {% endfor %}
+                                {% if not fra_docs %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted p-4">No FRA documents uploaded yet.
+                                    </td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div class="modal fade" id="changePasswordModal" tabindex="-1" role="dialog"
+        aria-labelledby="changePasswordModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <form method="POST" action="/admin">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="changePasswordModalLabel"><i class="fas fa-lock mr-2"></i>Change
+                            Admin Password</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="action" value="change_password">
+                        <div class="form-group">
+                            <label class="font-weight-bold text-muted small">Current Password</label>
+                            <input type="password" name="current_password" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="font-weight-bold text-muted small">New Password</label>
+                            <input type="password" name="new_password" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="font-weight-bold text-muted small">Confirm New Password</label>
+                            <input type="password" name="confirm_password" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Update Password</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Required Scripts -->
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+    <script>
+        $('.custom-file-input').on('change', function () {
+            let fileName = $(this).val().split('\\').pop();
+            $(this).next('.custom-file-label').addClass("selected").html(fileName);
+        });
+    </script>
+</body>
+
+</html>
